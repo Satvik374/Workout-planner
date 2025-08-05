@@ -13,9 +13,9 @@ type Goal = "lose-weight" | "get-fitter" | "gain-muscle";
 type Level = "beginner" | "intermediate" | "advanced";
 
 const goals = [
-  { id: "lose-weight", emoji: "🔥", title: "Lose Weight", description: "Burn calories and shed pounds" },
-  { id: "get-fitter", emoji: "⭐", title: "Get Fitter", description: "Improve overall health and stamina" },
-  { id: "gain-muscle", emoji: "💪", title: "Gain Muscle", description: "Build strength and muscle mass" }
+  { id: "lose-weight", emoji: "🔥", title: "Lose weight", description: "Burn fat and get lean" },
+  { id: "get-fitter", emoji: "⭐", title: "Get fitter", description: "Tone up and feel healthy" },
+  { id: "gain-muscle", emoji: "💪", title: "Gain muscle", description: "Build mass and strength" }
 ];
 
 const levels = [
@@ -64,7 +64,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     }
   };
 
-  const handleAgeClear = () => {
+  const handleAgeBackspace = () => {
     if (ageInput.length > 0) {
       setAgeInput(ageInput.slice(0, -1));
     }
@@ -111,8 +111,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   };
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center p-6">
-      <div className="w-full max-w-md mx-auto">
+    <div className="min-h-screen bg-white flex items-center justify-center p-4">
+      <div className="w-full max-w-sm mx-auto">
         <AnimatePresence mode="wait">
           {currentStep === 1 && (
             <motion.div
@@ -124,36 +124,44 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
               transition={{ duration: 0.3 }}
               className="space-y-8"
             >
-              <div className="text-center">
-                <h1 className="text-3xl font-bold text-[--apple-text] mb-3">What's your goal?</h1>
-                <p className="text-[--apple-secondary] text-lg">Choose your main fitness objective</p>
+              <div className="text-center mb-8">
+                <div className="text-sm text-gray-500 mb-2">Step 1 of 5</div>
+                <h1 className="text-2xl font-semibold text-black mb-2">What's your goal?</h1>
               </div>
               
               <div className="space-y-4">
                 {goals.map((goal) => (
-                  <Card 
+                  <div 
                     key={goal.id}
-                    className={`cursor-pointer transition-all hover:shadow-lg scale-hover ${
-                      userData.goal === goal.id ? 'border-[--primary] bg-[--lavender]' : 'border-gray-100'
+                    className={`p-6 rounded-2xl border-2 cursor-pointer transition-all ${
+                      userData.goal === goal.id 
+                        ? 'border-purple-500 bg-purple-50' 
+                        : 'border-gray-200 hover:border-gray-300'
                     }`}
                     onClick={() => setUserData({ ...userData, goal: goal.id as Goal })}
                   >
-                    <CardContent className="p-6">
-                      <div className="text-4xl mb-3">{goal.emoji}</div>
-                      <h3 className="text-xl font-semibold mb-2">{goal.title}</h3>
-                      <p className="text-[--apple-secondary]">{goal.description}</p>
-                    </CardContent>
-                  </Card>
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold text-black mb-1">{goal.title}</h3>
+                        <p className="text-gray-500 text-sm">{goal.description}</p>
+                      </div>
+                      <div className="text-2xl ml-4">{goal.emoji}</div>
+                    </div>
+                  </div>
                 ))}
               </div>
               
-              <Button 
-                className="w-full py-4 rounded-xl font-semibold text-lg scale-hover transition-all"
-                disabled={!userData.goal}
+              <button 
                 onClick={nextStep}
+                disabled={!userData.goal}
+                className={`w-full rounded-2xl h-14 text-lg font-semibold transition-all ${
+                  userData.goal 
+                    ? 'bg-purple-600 hover:bg-purple-700 text-white' 
+                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                }`}
               >
-                Continue
-              </Button>
+                Next step
+              </button>
             </motion.div>
           )}
 
@@ -167,57 +175,63 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
               transition={{ duration: 0.3 }}
               className="space-y-8"
             >
-              <div className="text-center">
-                <h1 className="text-3xl font-bold text-[--apple-text] mb-3">How old are you?</h1>
-                <p className="text-[--apple-secondary] text-lg">This helps us personalize your plan</p>
-              </div>
-              
-              <div className="text-center">
-                <div className="text-6xl font-bold text-[--primary] mb-4">
-                  {ageInput || "25"}
+              <div className="text-center mb-12">
+                <div className="text-sm text-gray-500 mb-2">Step 2 of 5</div>
+                <h1 className="text-2xl font-semibold text-black mb-8">How old are you?</h1>
+                
+                <div className="text-7xl font-light text-black mb-4">
+                  {ageInput || "27"}
                 </div>
-                <p className="text-[--apple-secondary]">years old</p>
               </div>
               
-              <div className="grid grid-cols-3 gap-4 max-w-xs mx-auto">
+              <div className="grid grid-cols-3 gap-3 max-w-xs mx-auto mb-8">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => (
-                  <Button
+                  <button
                     key={digit}
-                    variant="secondary"
-                    className="py-4 rounded-xl font-semibold text-xl scale-hover transition-all"
+                    className="h-14 text-xl font-normal rounded-xl bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
                     onClick={() => handleAgeDigit(digit.toString())}
                   >
-                    {digit}
-                  </Button>
+                    <span className="text-black">{digit}</span>
+                    <div className="text-xs text-gray-400 mt-0.5">
+                      {digit === 1 && ""}
+                      {digit === 2 && "ABC"}
+                      {digit === 3 && "DEF"}
+                      {digit === 4 && "GHI"}
+                      {digit === 5 && "JKL"}
+                      {digit === 6 && "MNO"}
+                      {digit === 7 && "PQRS"}
+                      {digit === 8 && "TUV"}
+                      {digit === 9 && "WXYZ"}
+                    </div>
+                  </button>
                 ))}
-                <Button
-                  variant="secondary"
-                  className="py-4 rounded-xl font-semibold text-xl scale-hover transition-all"
-                  onClick={handleAgeClear}
-                >
-                  ⌫
-                </Button>
-                <Button
-                  variant="secondary"
-                  className="py-4 rounded-xl font-semibold text-xl scale-hover transition-all"
-                  onClick={() => handleAgeDigit("0")}
-                >
-                  0
-                </Button>
-                <Button
-                  className="py-4 rounded-xl font-semibold text-xl scale-hover transition-all"
-                  onClick={handleAgeDone}
-                >
-                  ✓
-                </Button>
+                <div className="col-span-3 grid grid-cols-2 gap-3">
+                  <button
+                    className="h-14 text-xl font-normal rounded-xl bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+                    onClick={() => handleAgeDigit("0")}
+                  >
+                    <span className="text-black">0</span>
+                  </button>
+                  <button
+                    className="h-14 text-xl font-normal rounded-xl bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+                    onClick={handleAgeBackspace}
+                  >
+                    ⌫
+                  </button>
+                </div>
               </div>
               
-              <Button 
-                className="w-full py-4 rounded-xl font-semibold text-lg scale-hover transition-all"
-                onClick={nextStep}
+              <button 
+                onClick={handleAgeDone}
+                disabled={!ageInput}
+                className={`w-full rounded-2xl h-14 text-lg font-semibold transition-all ${
+                  ageInput 
+                    ? 'bg-purple-600 hover:bg-purple-700 text-white' 
+                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                }`}
               >
-                Next Step
-              </Button>
+                Next step
+              </button>
             </motion.div>
           )}
 
@@ -231,9 +245,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
               transition={{ duration: 0.3 }}
               className="space-y-8"
             >
-              <div className="text-center">
-                <h1 className="text-3xl font-bold text-[--apple-text] mb-3">Your fitness level?</h1>
-                <p className="text-[--apple-secondary] text-lg">Be honest - we'll adjust accordingly</p>
+              <div className="text-center mb-8">
+                <div className="text-sm text-gray-500 mb-2">Step 3 of 5</div>
+                <h1 className="text-2xl font-semibold text-black mb-2">Your fitness level?</h1>
+                <p className="text-gray-500 text-sm">Be honest - we'll adjust accordingly</p>
               </div>
               
               <div className="space-y-4">
@@ -253,13 +268,17 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 ))}
               </div>
               
-              <Button 
-                className="w-full py-4 rounded-xl font-semibold text-lg scale-hover transition-all"
-                disabled={!userData.level}
+              <button 
                 onClick={nextStep}
+                disabled={!userData.level}
+                className={`w-full rounded-2xl h-14 text-lg font-semibold transition-all ${
+                  userData.level 
+                    ? 'bg-purple-600 hover:bg-purple-700 text-white' 
+                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                }`}
               >
-                Continue
-              </Button>
+                Next step
+              </button>
             </motion.div>
           )}
 
@@ -273,9 +292,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
               transition={{ duration: 0.3 }}
               className="space-y-8"
             >
-              <div className="text-center">
-                <h1 className="text-3xl font-bold text-[--apple-text] mb-3">What interests you?</h1>
-                <p className="text-[--apple-secondary] text-lg">Select all that apply</p>
+              <div className="text-center mb-8">
+                <div className="text-sm text-gray-500 mb-2">Step 4 of 5</div>
+                <h1 className="text-2xl font-semibold text-black mb-2">What interests you?</h1>
+                <p className="text-gray-500 text-sm">Select all that apply</p>
               </div>
               
               <div className="flex flex-wrap gap-3 justify-center">
@@ -291,13 +311,17 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 ))}
               </div>
               
-              <Button 
-                className="w-full py-4 rounded-xl font-semibold text-lg scale-hover transition-all"
-                disabled={userData.interests.length === 0}
+              <button 
                 onClick={nextStep}
+                disabled={userData.interests.length === 0}
+                className={`w-full rounded-2xl h-14 text-lg font-semibold transition-all ${
+                  userData.interests.length > 0 
+                    ? 'bg-purple-600 hover:bg-purple-700 text-white' 
+                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                }`}
               >
-                Continue
-              </Button>
+                Next step
+              </button>
             </motion.div>
           )}
 
@@ -311,9 +335,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
               transition={{ duration: 0.3 }}
               className="space-y-8"
             >
-              <div className="text-center">
-                <h1 className="text-3xl font-bold text-[--apple-text] mb-3">How many days per week?</h1>
-                <p className="text-[--apple-secondary] text-lg">Choose what works for your schedule</p>
+              <div className="text-center mb-8">
+                <div className="text-sm text-gray-500 mb-2">Step 5 of 5</div>
+                <h1 className="text-2xl font-semibold text-black mb-2">How many days per week?</h1>
+                <p className="text-gray-500 text-sm">Choose what works for your schedule</p>
               </div>
               
               <div className="grid grid-cols-3 gap-4">
@@ -340,13 +365,17 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 ))}
               </div>
               
-              <Button 
-                className="w-full py-4 rounded-xl font-semibold text-lg scale-hover transition-all"
-                disabled={!userData.weeklyDays}
+              <button 
                 onClick={startJourney}
+                disabled={!userData.weeklyDays}
+                className={`w-full rounded-2xl h-14 text-lg font-semibold transition-all ${
+                  userData.weeklyDays 
+                    ? 'bg-purple-600 hover:bg-purple-700 text-white' 
+                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                }`}
               >
                 Start My Journey
-              </Button>
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
