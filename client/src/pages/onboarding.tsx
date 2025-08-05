@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
@@ -46,6 +46,11 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   });
   const [ageInput, setAgeInput] = useState("");
   const { toast } = useToast();
+
+  // Clear any existing progress when onboarding starts
+  useEffect(() => {
+    localStorage.clear();
+  }, []);
 
   const nextStep = () => {
     if (currentStep < 5) {
