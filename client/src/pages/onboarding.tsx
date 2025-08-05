@@ -59,18 +59,21 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   };
 
   const handleAgeDigit = (digit: string) => {
-    if (ageInput.length < 2) {
+    if (ageInput.length < 3) { // Allow up to 3 digits for ages like 100+
       setAgeInput(ageInput + digit);
     }
   };
 
   const handleAgeClear = () => {
-    setAgeInput(ageInput.slice(0, -1));
+    if (ageInput.length > 0) {
+      setAgeInput(ageInput.slice(0, -1));
+    }
   };
 
   const handleAgeDone = () => {
-    if (ageInput) {
-      setUserData({ ...userData, age: parseInt(ageInput) });
+    const age = ageInput ? parseInt(ageInput) : 25;
+    if (age && age >= 10 && age <= 120) { // Reasonable age range
+      setUserData({ ...userData, age });
       nextStep();
     }
   };
@@ -171,7 +174,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
               
               <div className="text-center">
                 <div className="text-6xl font-bold text-[--primary] mb-4">
-                  {ageInput || userData.age.toString()}
+                  {ageInput || "25"}
                 </div>
                 <p className="text-[--apple-secondary]">years old</p>
               </div>
