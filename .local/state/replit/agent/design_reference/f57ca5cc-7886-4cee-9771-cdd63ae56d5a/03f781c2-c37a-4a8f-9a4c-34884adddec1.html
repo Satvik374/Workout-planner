@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitFlow - Workout App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5B4BFF',
+                        lavender: '#F8F7FF',
+                        apple: {
+                          gray: '#F5F5F7',
+                          text: '#1D1D1F',
+                          secondary: '#8E8E93'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'apple': '0 2px 12px rgba(0,0,0,0.08)',
+                        'card': '0 1px 3px rgba(0,0,0,0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .slide-in { transform: translateX(100%); transition: transform 0.3s ease; }
+        .slide-in.active { transform: translateX(0); }
+        .slide-out { transform: translateX(-100%); transition: transform 0.3s ease; }
+        .scale-hover:hover { transform: scale(1.02); }
+        .confetti { animation: confetti 0.5s ease-out; }
+        @keyframes confetti {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1) rotate(360deg); opacity: 1; }
+        }
+        .progress-ring { transform: rotate(-90deg); }
+        .progress-ring circle { transition: stroke-dashoffset 0.3s ease; }
+    </style>
+</head>
+<body class="font-inter bg-white text-apple-text antialiased">
+
+    <!-- @COMPONENT: AppContainer [main application wrapper] -->
+    <div id="app" class="min-h-screen bg-white">
+        
+        <!-- @COMPONENT: OnboardingFlow [step-by-step user setup] -->
+        <div id="onboarding" class="block">
+            
+            <!-- Step 1: Goal Selection -->
+            <div id="step-1" class="onboarding-step min-h-screen p-6 flex flex-col justify-center max-w-md mx-auto">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-apple-text mb-3">What's your goal?</h1>
+                    <p class="text-apple-secondary text-lg">Choose your main fitness objective</p>
+                </div>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="goal-card bg-white border-2 border-gray-100 rounded-xl p-6 shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-goal="lose-weight">
+                        <div class="text-4xl mb-3">🔥</div>
+                        <h3 class="text-xl font-semibold mb-2">Lose Weight</h3>
+                        <p class="text-apple-secondary">Burn calories and shed pounds</p>
+                    </div>
+                    
+                    <div class="goal-card bg-white border-2 border-gray-100 rounded-xl p-6 shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-goal="get-fitter">
+                        <div class="text-4xl mb-3">⭐</div>
+                        <h3 class="text-xl font-semibold mb-2">Get Fitter</h3>
+                        <p class="text-apple-secondary">Improve overall health and stamina</p>
+                    </div>
+                    
+                    <div class="goal-card bg-white border-2 border-gray-100 rounded-xl p-6 shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-goal="gain-muscle">
+                        <div class="text-4xl mb-3">💪</div>
+                        <h3 class="text-xl font-semibold mb-2">Gain Muscle</h3>
+                        <p class="text-apple-secondary">Build strength and muscle mass</p>
+                    </div>
+                </div>
+                
+                <button id="next-step-1" class="w-full bg-primary text-white py-4 rounded-xl font-semibold text-lg scale-hover transition-all shadow-apple disabled:opacity-50 disabled:cursor-not-allowed" disabled>Continue</button>
+            </div>
+
+            <!-- Step 2: Age Input -->
+            <div id="step-2" class="onboarding-step hidden min-h-screen p-6 flex flex-col justify-center max-w-md mx-auto">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-apple-text mb-3">How old are you?</h1>
+                    <p class="text-apple-secondary text-lg">This helps us personalize your plan</p>
+                </div>
+                
+                <div class="text-center mb-8">
+                    <div id="age-display" class="text-6xl font-bold text-primary mb-4">25</div>
+                    <p class="text-apple-secondary">years old</p>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4 mb-8 max-w-xs mx-auto">
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="1">1</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="2">2</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="3">3</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="4">4</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="5">5</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="6">6</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="7">7</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="8">8</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="9">9</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-action="clear">⌫</button>
+                    <button class="age-btn bg-apple-gray text-apple-text py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-digit="0">0</button>
+                    <button class="age-btn bg-primary text-white py-4 rounded-xl font-semibold text-xl scale-hover transition-all" data-action="done">✓</button>
+                </div>
+                
+                <button id="next-step-2" class="w-full bg-primary text-white py-4 rounded-xl font-semibold text-lg scale-hover transition-all shadow-apple">Next Step</button>
+            </div>
+
+            <!-- Step 3: Level Selection -->
+            <div id="step-3" class="onboarding-step hidden min-h-screen p-6 flex flex-col justify-center max-w-md mx-auto">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-apple-text mb-3">Your fitness level?</h1>
+                    <p class="text-apple-secondary text-lg">Be honest - we'll adjust accordingly</p>
+                </div>
+                
+                <div class="space-y-4 mb-8">
+                    <div class="level-card bg-white border-2 border-gray-100 rounded-xl p-6 shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-level="beginner">
+                        <h3 class="text-xl font-semibold mb-2">🌱 Beginner</h3>
+                        <p class="text-apple-secondary">New to fitness or getting back into it</p>
+                    </div>
+                    
+                    <div class="level-card bg-white border-2 border-gray-100 rounded-xl p-6 shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-level="intermediate">
+                        <h3 class="text-xl font-semibold mb-2">💪 Intermediate</h3>
+                        <p class="text-apple-secondary">Regular exercise, ready for challenges</p>
+                    </div>
+                    
+                    <div class="level-card bg-white border-2 border-gray-100 rounded-xl p-6 shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-level="advanced">
+                        <h3 class="text-xl font-semibold mb-2">🚀 Advanced</h3>
+                        <p class="text-apple-secondary">Experienced athlete, bring it on!</p>
+                    </div>
+                </div>
+                
+                <button id="next-step-3" class="w-full bg-primary text-white py-4 rounded-xl font-semibold text-lg scale-hover transition-all shadow-apple disabled:opacity-50 disabled:cursor-not-allowed" disabled>Continue</button>
+            </div>
+
+            <!-- Step 4: Workout Interests -->
+            <div id="step-4" class="onboarding-step hidden min-h-screen p-6 flex flex-col justify-center max-w-md mx-auto">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-apple-text mb-3">What interests you?</h1>
+                    <p class="text-apple-secondary text-lg">Select all that apply</p>
+                </div>
+                
+                <div class="flex flex-wrap gap-3 mb-8 justify-center">
+                    <div class="interest-chip bg-apple-gray text-apple-text px-4 py-3 rounded-full font-medium cursor-pointer transition-all hover:bg-primary hover:text-white scale-hover" data-interest="abs">
+                        💪 Abs
+                    </div>
+                    <div class="interest-chip bg-apple-gray text-apple-text px-4 py-3 rounded-full font-medium cursor-pointer transition-all hover:bg-primary hover:text-white scale-hover" data-interest="calisthenics">
+                        🤸 Calisthenics
+                    </div>
+                    <div class="interest-chip bg-apple-gray text-apple-text px-4 py-3 rounded-full font-medium cursor-pointer transition-all hover:bg-primary hover:text-white scale-hover" data-interest="cardio">
+                        🏃 Cardio
+                    </div>
+                    <div class="interest-chip bg-apple-gray text-apple-text px-4 py-3 rounded-full font-medium cursor-pointer transition-all hover:bg-primary hover:text-white scale-hover" data-interest="yoga">
+                        🧘 Yoga
+                    </div>
+                    <div class="interest-chip bg-apple-gray text-apple-text px-4 py-3 rounded-full font-medium cursor-pointer transition-all hover:bg-primary hover:text-white scale-hover" data-interest="strength">
+                        🏋️ Strength
+                    </div>
+                    <div class="interest-chip bg-apple-gray text-apple-text px-4 py-3 rounded-full font-medium cursor-pointer transition-all hover:bg-primary hover:text-white scale-hover" data-interest="hiit">
+                        🔥 HIIT
+                    </div>
+                </div>
+                
+                <button id="next-step-4" class="w-full bg-primary text-white py-4 rounded-xl font-semibold text-lg scale-hover transition-all shadow-apple disabled:opacity-50 disabled:cursor-not-allowed" disabled>Continue</button>
+            </div>
+
+            <!-- Step 5: Available Days -->
+            <div id="step-5" class="onboarding-step hidden min-h-screen p-6 flex flex-col justify-center max-w-md mx-auto">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-apple-text mb-3">How many days per week?</h1>
+                    <p class="text-apple-secondary text-lg">Choose what works for your schedule</p>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div class="days-card bg-white border-2 border-gray-100 rounded-xl p-6 text-center shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-days="2">
+                        <div class="text-2xl font-bold text-primary mb-2">2</div>
+                        <p class="text-apple-secondary text-sm">Light</p>
+                    </div>
+                    <div class="days-card bg-white border-2 border-gray-100 rounded-xl p-6 text-center shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-days="3">
+                        <div class="text-2xl font-bold text-primary mb-2">3</div>
+                        <p class="text-apple-secondary text-sm">Moderate</p>
+                    </div>
+                    <div class="days-card bg-white border-2 border-gray-100 rounded-xl p-6 text-center shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-days="4">
+                        <div class="text-2xl font-bold text-primary mb-2">4</div>
+                        <p class="text-apple-secondary text-sm">Active</p>
+                    </div>
+                    <div class="days-card bg-white border-2 border-gray-100 rounded-xl p-6 text-center shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-days="5">
+                        <div class="text-2xl font-bold text-primary mb-2">5</div>
+                        <p class="text-apple-secondary text-sm">Committed</p>
+                    </div>
+                    <div class="days-card bg-white border-2 border-gray-100 rounded-xl p-6 text-center shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-days="6">
+                        <div class="text-2xl font-bold text-primary mb-2">6</div>
+                        <p class="text-apple-secondary text-sm">Dedicated</p>
+                    </div>
+                    <div class="days-card bg-white border-2 border-gray-100 rounded-xl p-6 text-center shadow-apple cursor-pointer transition-all hover:border-primary hover:shadow-lg scale-hover" data-days="7">
+                        <div class="text-2xl font-bold text-primary mb-2">7</div>
+                        <p class="text-apple-secondary text-sm">Daily</p>
+                    </div>
+                </div>
+                
+                <button id="start-journey" class="w-full bg-primary text-white py-4 rounded-xl font-semibold text-lg scale-hover transition-all shadow-apple disabled:opacity-50 disabled:cursor-not-allowed" disabled>Start My Journey</button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: OnboardingFlow -->
+
+        <!-- @COMPONENT: MainApp [primary application interface] -->
+        <div id="main-app" class="hidden">
+            
+            <!-- @COMPONENT: TabNavigation [bottom navigation bar] -->
+            <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-4 py-2 z-50">
+                <div class="flex justify-around max-w-md mx-auto">
+                    <button class="tab-btn flex flex-col items-center py-2 px-3 text-primary" data-tab="dashboard">
+                        <i class="fas fa-home text-xl mb-1"></i>
+                        <span class="text-xs">Home</span>
+                    </button>
+                    <button class="tab-btn flex flex-col items-center py-2 px-3 text-apple-secondary" data-tab="workouts">
+                        <i class="fas fa-play text-xl mb-1"></i>
+                        <span class="text-xs">Workouts</span>
+                    </button>
+                    <button class="tab-btn flex flex-col items-center py-2 px-3 text-apple-secondary" data-tab="nutrition">
+                        <i class="fas fa-utensils text-xl mb-1"></i>
+                        <span class="text-xs">Nutrition</span>
+                    </button>
+                    <button class="tab-btn flex flex-col items-center py-2 px-3 text-apple-secondary" data-tab="progress">
+                        <i class="fas fa-chart-line text-xl mb-1"></i>
+                        <span class="text-xs">Progress</span>
+                    </button>
+                    <button class="tab-btn flex flex-col items-center py-2 px-3 text-apple-secondary" data-tab="settings">
+                        <i class="fas fa-cog text-xl mb-1"></i>
+                        <span class="text-xs">Settings</span>
+                    </button>
+                </div>
+            </nav>
+            <!-- @END_COMPONENT: TabNavigation -->
+
+            <!-- @COMPONENT: DashboardTab [main dashboard view] -->
+            <div id="dashboard-tab" class="tab-content min-h-screen pb-20 bg-white">
+                <!-- Header -->
+                <div class="bg-gradient-to-br from-primary to-purple-600 text-white p-6 rounded-b-3xl">
+                    <div class="max-w-md mx-auto">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h1 class="text-2xl font-bold" data-bind="user.name">Good morning, Alex!</h1>
+                                <p class="opacity-90">Ready for today's workout?</p>
+                            </div>
+                            <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-xl"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Today's Stats -->
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold" data-bind="stats.calories">324</div>
+                                <div class="text-sm opacity-90">Calories</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold" data-bind="stats.minutes">28</div>
+                                <div class="text-sm opacity-90">Minutes</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold" data-bind="stats.streak">7</div>
+                                <div class="text-sm opacity-90">Day Streak</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="max-w-md mx-auto p-6 space-y-6">
+                    <!-- Today's Workout Card -->
+                    <div class="bg-white rounded-2xl shadow-apple p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-semibold">Today's Workout</h2>
+                            <span class="text-primary bg-lavender px-3 py-1 rounded-full text-sm font-medium">35 min</span>
+                        </div>
+                        
+                        <!-- Workout routine with morning city run image -->
+                        <div class="relative mb-4 rounded-xl overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" alt="Morning city running workout" class="w-full h-40 object-cover" />
+                            <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+                                <button class="bg-white bg-opacity-90 text-primary w-16 h-16 rounded-full flex items-center justify-center scale-hover transition-all">
+                                    <i class="fas fa-play text-xl ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <h3 class="font-semibold text-lg mb-2" data-bind="workout.name">Full Body HIIT</h3>
+                        <p class="text-apple-secondary mb-4" data-bind="workout.description">High-intensity interval training for maximum calorie burn</p>
+                        
+                        <button class="w-full bg-primary text-white py-3 rounded-xl font-semibold scale-hover transition-all" data-event="click:startWorkout">Start Workout</button>
+                    </div>
+
+                    <!-- Progress Ring -->
+                    <div class="bg-white rounded-2xl shadow-apple p-6">
+                        <h2 class="text-xl font-semibold mb-4">Weekly Progress</h2>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-3xl font-bold text-primary mb-1">4/5</div>
+                                <div class="text-apple-secondary">Workouts completed</div>
+                            </div>
+                            <div class="relative w-20 h-20">
+                                <svg class="progress-ring w-20 h-20" viewBox="0 0 36 36">
+                                    <path class="text-apple-gray stroke-current" stroke-width="3" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                    <path class="text-primary stroke-current" stroke-width="3" fill="none" stroke-dasharray="80, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="text-sm font-semibold text-primary">80%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <button class="bg-white rounded-2xl shadow-apple p-4 text-center scale-hover transition-all" data-event="click:quickWorkout">
+                            <div class="text-2xl mb-2">⚡</div>
+                            <div class="font-semibold">Quick Workout</div>
+                            <div class="text-apple-secondary text-sm">10 min</div>
+                        </button>
+                        <button class="bg-white rounded-2xl shadow-apple p-4 text-center scale-hover transition-all" data-event="click:mealPlan">
+                            <div class="text-2xl mb-2">🍎</div>
+                            <div class="font-semibold">Meal Plan</div>
+                            <div class="text-apple-secondary text-sm">Today's menu</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: DashboardTab -->
+
+            <!-- @COMPONENT: WorkoutPlayer [exercise execution interface] -->
+            <div id="workout-player" class="hidden fixed inset-0 bg-white z-50">
+                <div class="h-full flex flex-col">
+                    <!-- Header -->
+                    <div class="flex justify-between items-center p-6 border-b border-gray-100">
+                        <button class="text-apple-secondary" data-event="click:closeWorkout">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                        <h1 class="font-semibold" data-bind="currentWorkout.name">Full Body HIIT</h1>
+                        <div class="text-apple-secondary text-sm" data-bind="currentExercise.position">1/8</div>
+                    </div>
+
+                    <!-- Exercise Content -->
+                    <div class="flex-1 p-6 max-w-md mx-auto w-full flex flex-col justify-center">
+                        <!-- Exercise demonstration with gym equipment image -->
+                        <div class="relative mb-6 rounded-2xl overflow-hidden bg-gray-100">
+                            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600" alt="Gym equipment for strength training" class="w-full h-64 object-cover" />
+                            <div class="absolute top-4 right-4 bg-black bg-opacity-70 text-white px-3 py-1 rounded-full text-sm">
+                                <span data-bind="exercise.duration">00:45</span>
+                            </div>
+                        </div>
+
+                        <!-- Exercise Info -->
+                        <div class="text-center mb-6">
+                            <h2 class="text-2xl font-bold mb-2" data-bind="exercise.name">Push-ups</h2>
+                            <p class="text-apple-secondary" data-bind="exercise.description">Keep your core tight and maintain proper form</p>
+                        </div>
+
+                        <!-- Timer Display -->
+                        <div class="text-center mb-8">
+                            <div class="relative w-32 h-32 mx-auto mb-4">
+                                <svg class="progress-ring w-32 h-32" viewBox="0 0 36 36">
+                                    <path class="text-apple-gray stroke-current" stroke-width="2" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                    <path class="text-primary stroke-current" stroke-width="2" fill="none" stroke-dasharray="75, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="text-3xl font-bold text-primary" data-bind="timer.seconds">34</span>
+                                </div>
+                            </div>
+                            <div class="text-apple-secondary">seconds remaining</div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="p-6 border-t border-gray-100">
+                        <div class="max-w-md mx-auto flex gap-4">
+                            <button class="flex-1 bg-apple-gray text-apple-text py-4 rounded-xl font-semibold scale-hover transition-all" data-event="click:pauseExercise">
+                                <i class="fas fa-pause mr-2"></i>Pause
+                            </button>
+                            <button class="flex-1 bg-primary text-white py-4 rounded-xl font-semibold scale-hover transition-all" data-event="click:nextExercise">
+                                Next <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: WorkoutPlayer -->
+
+            <!-- @COMPONENT: CompletionScreen [workout completion celebration] -->
+            <div id="completion-screen" class="hidden fixed inset-0 bg-white z-50 flex items-center justify-center">
+                <div class="text-center p-8 max-w-md mx-auto">
+                    <div class="confetti text-6xl mb-6">🎉</div>
+                    <h1 class="text-3xl font-bold mb-4">Workout Complete!</h1>
+                    <p class="text-apple-secondary text-lg mb-8">Great job! You burned <span class="font-semibold text-primary" data-bind="workout.caloriesBurned">324 calories</span> in <span class="font-semibold text-primary" data-bind="workout.duration">35 minutes</span></p>
+                    
+                    <div class="bg-lavender rounded-2xl p-6 mb-8">
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold text-primary" data-bind="stats.exercises">8</div>
+                                <div class="text-apple-secondary text-sm">Exercises</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-primary" data-bind="stats.sets">24</div>
+                                <div class="text-apple-secondary text-sm">Sets</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-primary" data-bind="stats.calories">324</div>
+                                <div class="text-apple-secondary text-sm">Calories</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full bg-primary text-white py-4 rounded-xl font-semibold text-lg scale-hover transition-all mb-4" data-event="click:backToDashboard">Back to Dashboard</button>
+                    <button class="w-full bg-apple-gray text-apple-text py-4 rounded-xl font-semibold scale-hover transition-all" data-event="click:shareWorkout">Share Achievement</button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: CompletionScreen -->
+
+            <!-- @COMPONENT: NutritionTab [meal planning interface] -->
+            <div id="nutrition-tab" class="tab-content hidden min-h-screen pb-20 bg-white">
+                <div class="max-w-md mx-auto">
+                    <!-- Header -->
+                    <div class="p-6 border-b border-gray-100">
+                        <h1 class="text-2xl font-bold">Nutrition</h1>
+                        <p class="text-apple-secondary">Your personalized meal plan</p>
+                    </div>
+
+                    <!-- Daily Macros -->
+                    <div class="p-6">
+                        <div class="bg-white rounded-2xl shadow-apple p-6 mb-6">
+                            <h2 class="text-lg font-semibold mb-4">Today's Macros</h2>
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="text-center">
+                                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                                        <span class="text-green-600 font-semibold">P</span>
+                                    </div>
+                                    <div class="text-lg font-bold" data-bind="macros.protein">120g</div>
+                                    <div class="text-apple-secondary text-sm">Protein</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                                        <span class="text-blue-600 font-semibold">C</span>
+                                    </div>
+                                    <div class="text-lg font-bold" data-bind="macros.carbs">180g</div>
+                                    <div class="text-apple-secondary text-sm">Carbs</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                                        <span class="text-yellow-600 font-semibold">F</span>
+                                    </div>
+                                    <div class="text-lg font-bold" data-bind="macros.fats">65g</div>
+                                    <div class="text-apple-secondary text-sm">Fats</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Meal Cards -->
+                        <div class="space-y-4">
+                            <!-- Breakfast -->
+                            <div class="bg-white rounded-2xl shadow-apple p-4">
+                                <div class="flex items-center gap-4">
+                                    <!-- Healthy breakfast meal prep image -->
+                                    <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=150" alt="Healthy breakfast meal with oatmeal and berries" class="w-16 h-16 rounded-xl object-cover" />
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold" data-bind="meal.breakfast.name">Protein Oatmeal Bowl</h3>
+                                        <p class="text-apple-secondary text-sm" data-bind="meal.breakfast.calories">420 calories</p>
+                                    </div>
+                                    <button class="text-primary scale-hover transition-all">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Lunch -->
+                            <div class="bg-white rounded-2xl shadow-apple p-4">
+                                <div class="flex items-center gap-4">
+                                    <!-- Healthy lunch meal prep image -->
+                                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=150" alt="Healthy lunch salad with grilled chicken" class="w-16 h-16 rounded-xl object-cover" />
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold" data-bind="meal.lunch.name">Grilled Chicken Salad</h3>
+                                        <p class="text-apple-secondary text-sm" data-bind="meal.lunch.calories">520 calories</p>
+                                    </div>
+                                    <button class="text-primary scale-hover transition-all">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Dinner -->
+                            <div class="bg-white rounded-2xl shadow-apple p-4">
+                                <div class="flex items-center gap-4">
+                                    <!-- Healthy dinner meal prep image -->
+                                    <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=150" alt="Healthy dinner with salmon and vegetables" class="w-16 h-16 rounded-xl object-cover" />
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold" data-bind="meal.dinner.name">Baked Salmon & Quinoa</h3>
+                                        <p class="text-apple-secondary text-sm" data-bind="meal.dinner.calories">580 calories</p>
+                                    </div>
+                                    <button class="text-primary scale-hover transition-all">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Snacks -->
+                            <div class="bg-white rounded-2xl shadow-apple p-4">
+                                <div class="flex items-center gap-4">
+                                    <!-- Healthy snack meal prep image -->
+                                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=150" alt="Healthy snacks with fruits and nuts" class="w-16 h-16 rounded-xl object-cover" />
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold" data-bind="meal.snacks.name">Mixed Nuts & Apple</h3>
+                                        <p class="text-apple-secondary text-sm" data-bind="meal.snacks.calories">280 calories</p>
+                                    </div>
+                                    <button class="text-primary scale-hover transition-all">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: NutritionTab -->
+
+            <!-- @COMPONENT: SettingsTab [user preferences and configuration] -->
+            <div id="settings-tab" class="tab-content hidden min-h-screen pb-20 bg-white">
+                <div class="max-w-md mx-auto">
+                    <!-- Header -->
+                    <div class="p-6 border-b border-gray-100">
+                        <h1 class="text-2xl font-bold">Settings</h1>
+                        <p class="text-apple-secondary">Customize your experience</p>
+                    </div>
+
+                    <div class="p-6 space-y-6">
+                        <!-- Profile Section -->
+                        <div class="bg-white rounded-2xl shadow-apple p-6">
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
+                                    <span class="text-white text-xl font-bold" data-bind="user.initials">AJ</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-lg" data-bind="user.name">Alex Johnson</h3>
+                                    <p class="text-apple-secondary" data-bind="user.email">alex@email.com</p>
+                                </div>
+                            </div>
+                            <button class="w-full bg-apple-gray text-apple-text py-3 rounded-xl font-medium scale-hover transition-all">
+                                Edit Profile
+                            </button>
+                        </div>
+
+                        <!-- Settings Options -->
+                        <div class="bg-white rounded-2xl shadow-apple divide-y divide-gray-100">
+                            <button class="w-full p-4 flex items-center justify-between scale-hover transition-all">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-bell text-apple-secondary"></i>
+                                    <span class="font-medium">Notifications</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-apple-secondary"></i>
+                            </button>
+                            
+                            <button class="w-full p-4 flex items-center justify-between scale-hover transition-all">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-chart-bar text-apple-secondary"></i>
+                                    <span class="font-medium">Units & Metrics</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-apple-secondary"></i>
+                            </button>
+                            
+                            <button class="w-full p-4 flex items-center justify-between scale-hover transition-all">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-shield-alt text-apple-secondary"></i>
+                                    <span class="font-medium">Privacy</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-apple-secondary"></i>
+                            </button>
+                            
+                            <button class="w-full p-4 flex items-center justify-between scale-hover transition-all">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-universal-access text-apple-secondary"></i>
+                                    <span class="font-medium">Accessibility</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-apple-secondary"></i>
+                            </button>
+                        </div>
+
+                        <!-- Support Section -->
+                        <div class="bg-white rounded-2xl shadow-apple divide-y divide-gray-100">
+                            <button class="w-full p-4 flex items-center justify-between scale-hover transition-all">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-question-circle text-apple-secondary"></i>
+                                    <span class="font-medium">Help & Support</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-apple-secondary"></i>
+                            </button>
+                            
+                            <button class="w-full p-4 flex items-center justify-between scale-hover transition-all">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-file-alt text-apple-secondary"></i>
+                                    <span class="font-medium">Terms & Conditions</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-apple-secondary"></i>
+                            </button>
+                        </div>
+
+                        <!-- Sign Out -->
+                        <button class="w-full bg-red-50 text-red-600 py-4 rounded-xl font-semibold scale-hover transition-all">
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: SettingsTab -->
+
+        </div>
+        <!-- @END_COMPONENT: MainApp -->
+
+    </div>
+    <!-- @END_COMPONENT: AppContainer -->
+
+    <script>
+        (function() {
+            // @STATE: onboarding progress tracking
+            let currentStep = 1;
+            let userData = {
+                goal: null,
+                age: 25,
+                level: null,
+                interests: [],
+                days: null
+            };
+
+            // @FUNCTIONALITY: Onboarding flow management
+            function initializeOnboarding() {
+                // Goal selection
+                document.querySelectorAll('.goal-card').forEach(card => {
+                    card.addEventListener('click', function() {
+                        document.querySelectorAll('.goal-card').forEach(c => c.classList.remove('border-primary', 'bg-lavender'));
+                        this.classList.add('border-primary', 'bg-lavender');
+                        userData.goal = this.dataset.goal;
+                        document.getElementById('next-step-1').disabled = false;
+                    });
+                });
+
+                // Age input
+                let ageInput = '';
+                document.querySelectorAll('.age-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const digit = this.dataset.digit;
+                        const action = this.dataset.action;
+                        
+                        if (digit && ageInput.length < 2) {
+                            ageInput += digit;
+                        } else if (action === 'clear' && ageInput.length > 0) {
+                            ageInput = ageInput.slice(0, -1);
+                        } else if (action === 'done' && ageInput) {
+                            userData.age = parseInt(ageInput);
+                            nextStep();
+                            return;
+                        }
+                        
+                        document.getElementById('age-display').textContent = ageInput || '25';
+                    });
+                });
+
+                // Level selection
+                document.querySelectorAll('.level-card').forEach(card => {
+                    card.addEventListener('click', function() {
+                        document.querySelectorAll('.level-card').forEach(c => c.classList.remove('border-primary', 'bg-lavender'));
+                        this.classList.add('border-primary', 'bg-lavender');
+                        userData.level = this.dataset.level;
+                        document.getElementById('next-step-3').disabled = false;
+                    });
+                });
+
+                // Interest selection
+                document.querySelectorAll('.interest-chip').forEach(chip => {
+                    chip.addEventListener('click', function() {
+                        const interest = this.dataset.interest;
+                        if (this.classList.contains('bg-primary')) {
+                            this.classList.remove('bg-primary', 'text-white');
+                            this.classList.add('bg-apple-gray', 'text-apple-text');
+                            userData.interests = userData.interests.filter(i => i !== interest);
+                        } else {
+                            this.classList.add('bg-primary', 'text-white');
+                            this.classList.remove('bg-apple-gray', 'text-apple-text');
+                            userData.interests.push(interest);
+                        }
+                        document.getElementById('next-step-4').disabled = userData.interests.length === 0;
+                    });
+                });
+
+                // Days selection
+                document.querySelectorAll('.days-card').forEach(card => {
+                    card.addEventListener('click', function() {
+                        document.querySelectorAll('.days-card').forEach(c => c.classList.remove('border-primary', 'bg-lavender'));
+                        this.classList.add('border-primary', 'bg-lavender');
+                        userData.days = parseInt(this.dataset.days);
+                        document.getElementById('start-journey').disabled = false;
+                    });
+                });
+
+                // Next step buttons
+                document.getElementById('next-step-1').addEventListener('click', () => nextStep());
+                document.getElementById('next-step-2').addEventListener('click', () => nextStep());
+                document.getElementById('next-step-3').addEventListener('click', () => nextStep());
+                document.getElementById('next-step-4').addEventListener('click', () => nextStep());
+                document.getElementById('start-journey').addEventListener('click', () => startApp());
+            }
+
+            function nextStep() {
+                const current = document.getElementById(`step-${currentStep}`);
+                current.classList.add('slide-out');
+                
+                setTimeout(() => {
+                    current.style.display = 'none';
+                    currentStep++;
+                    
+                    const next = document.getElementById(`step-${currentStep}`);
+                    next.style.display = 'flex';
+                    next.classList.add('slide-in', 'active');
+                }, 300);
+            }
+
+            function startApp() {
+                // TODO: Process user data based on age for workout plan generation
+                console.log('User data collected:', userData);
+                
+                document.getElementById('onboarding').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                showTab('dashboard');
+            }
+
+            // @FUNCTIONALITY: Tab navigation system
+            function initializeTabNavigation() {
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const tabName = this.dataset.tab;
+                        showTab(tabName);
+                        
+                        // Update active state
+                        document.querySelectorAll('.tab-btn').forEach(b => {
+                            b.classList.remove('text-primary');
+                            b.classList.add('text-apple-secondary');
+                        });
+                        this.classList.add('text-primary');
+                        this.classList.remove('text-apple-secondary');
+                    });
+                });
+            }
+
+            function showTab(tabName) {
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.add('hidden');
+                });
+                document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+            }
+
+            // @FUNCTIONALITY: Workout player controls
+            function initializeWorkoutPlayer() {
+                let workoutTimer;
+                let currentTime = 45;
+                
+                // Start workout from dashboard
+                document.querySelector('[data-event="click:startWorkout"]').addEventListener('click', function() {
+                    document.getElementById('workout-player').classList.remove('hidden');
+                    startWorkoutTimer();
+                });
+
+                // Close workout player
+                document.querySelector('[data-event="click:closeWorkout"]').addEventListener('click', function() {
+                    document.getElementById('workout-player').classList.add('hidden');
+                    clearInterval(workoutTimer);
+                });
+
+                // Next exercise
+                document.querySelector('[data-event="click:nextExercise"]').addEventListener('click', function() {
+                    // TODO: Load next exercise data
+                    showCompletionScreen();
+                });
+
+                function startWorkoutTimer() {
+                    workoutTimer = setInterval(() => {
+                        currentTime--;
+                        document.querySelector('[data-bind="timer.seconds"]').textContent = currentTime;
+                        
+                        const progress = ((45 - currentTime) / 45) * 100;
+                        document.querySelector('.progress-ring path:last-child').style.strokeDasharray = `${progress}, 100`;
+                        
+                        if (currentTime <= 0) {
+                            clearInterval(workoutTimer);
+                            showCompletionScreen();
+                        }
+                    }, 1000);
+                }
+            }
+
+            function showCompletionScreen() {
+                document.getElementById('workout-player').classList.add('hidden');
+                document.getElementById('completion-screen').classList.remove('hidden');
+                
+                // Trigger confetti animation
+                document.querySelector('.confetti').style.animation = 'confetti 0.5s ease-out';
+                
+                // Back to dashboard
+                document.querySelector('[data-event="click:backToDashboard"]').addEventListener('click', function() {
+                    document.getElementById('completion-screen').classList.add('hidden');
+                    showTab('dashboard');
+                });
+            }
+
+            // Initialize all functionality
+            initializeOnboarding();
+            initializeTabNavigation();
+            initializeWorkoutPlayer();
+
+        })();
+    </script>
+</body>
+</html>
