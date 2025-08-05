@@ -179,7 +179,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 <div className="text-sm text-gray-500 mb-2">Step 2 of 5</div>
                 <h1 className="text-2xl font-semibold text-black mb-8">How old are you?</h1>
                 
-                <div className="text-7xl font-light text-black mb-4">
+                <div className="text-7xl font-light text-gray-400 mb-4">
                   {ageInput || "27"}
                 </div>
               </div>
