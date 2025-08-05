@@ -8,6 +8,7 @@ import CompletionScreen from "@/components/completion-screen";
 import NutritionTab from "./nutrition";
 import ProgressTab from "./progress";
 import SettingsTab from "./settings";
+import WorkoutsTab from "./workouts";
 import { type User, type Workout } from "@shared/schema";
 import { Play, Zap, Apple } from "lucide-react";
 
@@ -73,6 +74,8 @@ export default function Dashboard({ userId }: DashboardProps) {
 
   const renderTabContent = () => {
     switch (activeTab) {
+      case "workouts":
+        return <WorkoutsTab userId={userId} onStartWorkout={startWorkout} />;
       case "nutrition":
         return <NutritionTab />;
       case "progress":
